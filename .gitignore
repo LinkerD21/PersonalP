@@ -1,0 +1,15 @@
+# Byte-compiled / optimized / Python cache files
+__pycache__/
+*.pyc
+
+# Environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+
+# OS metadata
+.DS_Store
+Thumbs.db
