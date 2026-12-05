@@ -2,89 +2,225 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Crucial for mobile scaling: -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nutrition & Macro Calculator</title>
     <style>
-        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; }
-        .form-group { margin-bottom: 12px; }
-        label { display: block; font-weight: bold; margin-bottom: 4px; }
-        input, select { width: 100%; padding: 8px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; font-size: 16px; cursor: pointer; }
-        .results { margin-top: 20px; padding: 15px; background: #eef2f5; border-radius: 6px; }
-        .error { color: red; margin-bottom: 15px; }
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 20px auto;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        /* 16px font size on inputs prevents iOS Safari from auto-zooming */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        .error {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .results {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .results h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .target-cal {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: bold;
+            padding: 8px 0;
+            border-top: 1px dashed var(--border);
+            border-bottom: 1px dashed var(--border);
+            margin: 10px 0;
+        }
     </style>
 </head>
 <body>
 
-    <h2>Nutrition & Macro Calculator</h2>
+    <div class="container">
+        <h2>Nutrition Calculator</h2>
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
 
-    <form method="POST">
-        <div class="form-group">
-            <label>Weight (kg):</label>
-            <input type="number" step="any" name="weight" required>
-        </div>
+        <form method="POST">
+            <div class="form-group">
+                <label for="weight">Weight (kg)</label>
+                <input type="number" step="any" id="weight" name="weight" required inputmode="decimal">
+            </div>
 
-        <div class="form-group">
-            <label>Height (cm):</label>
-            <input type="number" step="any" name="height" required>
-        </div>
+            <div class="form-group">
+                <label for="height">Height (cm)</label>
+                <input type="number" step="any" id="height" name="height" required inputmode="decimal">
+            </div>
 
-        <div class="form-group">
-            <label>Age:</label>
-            <input type="number" name="age" required>
-        </div>
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" required inputmode="numeric">
+            </div>
 
-        <div class="form-group">
-            <label>Sex:</label>
-            <select name="sex">
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-            </select>
-        </div>
+            <div class="form-group">
+                <label for="sex">Sex</label>
+                <select id="sex" name="sex">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
 
-        <div class="form-group">
-            <label>Body Fat % (optional):</label>
-            <input type="number" step="any" name="bodyfat">
-        </div>
+            <div class="form-group">
+                <label for="bodyfat">Body Fat % (Optional)</label>
+                <input type="number" step="any" id="bodyfat" name="bodyfat" inputmode="decimal">
+            </div>
 
-        <div class="form-group">
-            <label>Activity Level:</label>
-            <select name="activity">
-                <option value="sedentary">Sedentary (little/no exercise)</option>
-                <option value="light">Light (1-3 days/week)</option>
-                <option value="moderate" selected>Moderate (3-5 days/week)</option>
-                <option value="active">Active (6-7 days/week)</option>
-                <option value="very_active">Very Active (intense daily)</option>
-            </select>
-        </div>
+            <div class="form-group">
+                <label for="activity">Activity Level</label>
+                <select id="activity" name="activity">
+                    <option value="sedentary">Sedentary (desk job, no exercise)</option>
+                    <option value="light">Lightly Active (1-3 days/wk)</option>
+                    <option value="moderate" selected>Moderately Active (3-5 days/wk)</option>
+                    <option value="active">Active (6-7 days/wk)</option>
+                    <option value="very_active">Very Active (intense daily)</option>
+                </select>
+            </div>
 
-        <div class="form-group">
-            <label>Goal:</label>
-            <select name="goal">
-                <option value="cut">Cut (Weight Loss)</option>
-                <option value="maintain" selected>Maintain</option>
-                <option value="bulk">Bulk (Muscle Gain)</option>
-            </select>
-        </div>
+            <div class="form-group">
+                <label for="goal">Goal</label>
+                <select id="goal" name="goal">
+                    <option value="cut">Cut (Weight Loss)</option>
+                    <option value="maintain" selected>Maintain Weight</option>
+                    <option value="bulk">Bulk (Muscle Gain)</option>
+                </select>
+            </div>
 
-        <button type="submit">Calculate</button>
-    </form>
+            <button type="submit">Calculate</button>
+        </form>
 
-    {% if results %}
-        <div class="results">
-            <h3>Results</h3>
-            <p><strong>BMR:</strong> {{ results.bmr }} kcal</p>
-            <p><strong>Maintenance:</strong> {{ results.maintenance }} kcal</p>
-            <p><strong>Target Calories:</strong> {{ results.target }} kcal</p>
-            <hr>
-            <p><strong>Protein:</strong> {{ results.protein }}g</p>
-            <p><strong>Fat:</strong> {{ results.fat }}g</p>
-            <p><strong>Carbs:</strong> {{ results.carbs }}g</p>
-        </div>
-    {% endif %}
+        {% if results %}
+            <div class="results">
+                <h3>Daily Targets</h3>
+                <div class="stat-row">
+                    <span>BMR:</span>
+                    <span><strong>{{ results.bmr }} kcal</strong></span>
+                </div>
+                <div class="stat-row">
+                    <span>Maintenance:</span>
+                    <span><strong>{{ results.maintenance }} kcal</strong></span>
+                </div>
+                <div class="stat-row target-cal">
+                    <span>Target Calories:</span>
+                    <span>{{ results.target }} kcal</span>
+                </div>
+                <div class="stat-row">
+                    <span>Protein:</span>
+                    <span><strong>{{ results.protein }}g</strong></span>
+                </div>
+                <div class="stat-row">
+                    <span>Fat:</span>
+                    <span><strong>{{ results.fat }}g</strong></span>
+                </div>
+                <div class="stat-row">
+                    <span>Carbs:</span>
+                    <span><strong>{{ results.carbs }}g</strong></span>
+                </div>
+            </div>
+        {% endif %}
+    </div>
 
 </body>
 </html>
